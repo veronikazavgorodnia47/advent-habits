@@ -52,6 +52,16 @@ body::before {
   z-index: 0;
 }
 
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('Assets/Pattern.svg') repeat center center / 320px auto;
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .app {
   position: relative;
   z-index: 1;
@@ -246,11 +256,11 @@ table.t-days thead th.prog-th {
   text-transform: uppercase;
 }
 table.t-days thead th.today-th {
-  color: #fff;
+  color: #0D1F12;
   font-weight: 700;
   font-size: .88rem;
   position: relative;
-  background: var(--red);
+  background: var(--gold);
   border-radius: 6px 6px 0 0;
 }
 table.t-days thead th.today-th::after {
@@ -260,7 +270,7 @@ table.t-days thead th.today-th::after {
   font-weight: 600;
   letter-spacing: .06em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.75);
+  color: rgba(13,31,18,0.65);
   line-height: 1;
   margin-top: 2px;
 }
@@ -289,12 +299,12 @@ td.day-cell:hover:not(.locked) .dot {
 }
 td.day-cell.done .dot { border-color: transparent; }
 td.day-cell.today-col {
-  background: rgba(232,57,42,0.08);
+  background: rgba(212,168,42,0.08);
 }
 td.day-cell.today-col .dot {
-  border-color: var(--red);
-  border-width: 2.5px;
-  box-shadow: 0 0 8px rgba(232,57,42,0.5);
+  border-color: var(--gold);
+  border-width: 1px;
+  box-shadow: 0 0 8px rgba(212,168,42,0.5);
 }
 td.day-cell.locked {
   cursor: default;
@@ -635,6 +645,106 @@ table.t-days tbody tr:last-child td.prog-cell { border-bottom: none; }
   z-index: 9998;
 }
 
+/* ── Unlock modal ───────────────────────────────────────────────── */
+.unlock-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,22,14,0.75);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease;
+}
+.unlock-modal-overlay.show {
+  opacity: 1;
+  pointer-events: all;
+}
+.unlock-modal-box {
+  background: linear-gradient(160deg, #1a3320 0%, #0f1f14 100%);
+  border: 1px solid rgba(212,168,42,0.35);
+  border-radius: 24px;
+  padding: 40px 36px 32px;
+  max-width: 320px;
+  width: 90%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,168,42,0.1);
+  transform: scale(0.85) translateY(20px);
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.unlock-modal-overlay.show .unlock-modal-box {
+  transform: scale(1) translateY(0);
+}
+.um-sparkles {
+  font-size: 1.6rem;
+  line-height: 1;
+  animation: um-spin 3s linear infinite;
+}
+@keyframes um-spin {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.um-img-wrap {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(212,168,42,0.1);
+  border: 2px solid rgba(212,168,42,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.um-img-wrap img {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  animation: um-pop .5s cubic-bezier(.34,1.56,.64,1) .15s both;
+}
+@keyframes um-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.um-collection {
+  font: 700 .6rem var(--fb);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.75;
+}
+.um-title {
+  font: 700 1.5rem var(--fh);
+  color: var(--cream);
+  line-height: 1.1;
+}
+.um-subtitle {
+  font: 400 .88rem var(--fb);
+  color: var(--muted);
+  opacity: 0.8;
+}
+.um-close {
+  margin-top: 8px;
+  background: var(--gold);
+  color: #0D1F12;
+  font: 700 .88rem var(--fb);
+  border: none;
+  border-radius: 32px;
+  padding: 12px 28px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+  box-shadow: 0 4px 16px rgba(212,168,42,0.35);
+}
+.um-close:hover { transform: scale(1.05); box-shadow: 0 6px 22px rgba(212,168,42,0.5); }
+.um-close:active { transform: scale(0.97); }
+
 .unlock-toast {
   position: fixed;
   bottom: 32px;
@@ -724,6 +834,20 @@ table.t-days tbody tr:last-child td.prog-cell { border-bottom: none; }
 
 <canvas id="confetti-canvas"></canvas>
 <div class="unlock-toast" id="unlock-toast"></div>
+
+<!-- Unlock modal -->
+<div class="unlock-modal-overlay" id="unlock-modal" role="dialog" aria-modal="true" aria-labelledby="um-title">
+  <div class="unlock-modal-box">
+    <div class="um-sparkles" aria-hidden="true">✨</div>
+    <div class="um-img-wrap">
+      <img id="um-img" src="" alt="" />
+    </div>
+    <div class="um-collection" id="um-collection"></div>
+    <div class="um-title" id="um-title"></div>
+    <div class="um-subtitle" id="um-subtitle"></div>
+    <button class="um-close" id="um-close" aria-label="Close">Keep going! 🎄</button>
+  </div>
+</div>
 
 <div class="cpick" id="cpick"></div>
 
@@ -1104,11 +1228,11 @@ function updateCollections(total) {
     }
   });
 
-  // Show toast + confetti on new unlock
+  // Show modal + confetti on new unlock
   if (unlocked > _prevUnlocked && _prevUnlocked >= 0 && unlocked <= ALL_ITEMS.length) {
     const item = ALL_ITEMS[unlocked - 1];
     const allDone = unlocked === ALL_ITEMS.length;
-    showToast(allDone ? '🎄 Collection complete!' : `🎁 Unlocked: ${item.name}!`);
+    showUnlockModal(item, allDone);
     launchConfetti(allDone);
     const card = document.getElementById(`cf-${unlocked - 1}`);
     if (card) {
@@ -1246,6 +1370,32 @@ function updateNextUnlockCard(total) {
     raf = requestAnimationFrame(tick);
   };
 })();
+
+function showUnlockModal(item, allDone) {
+  const overlay  = document.getElementById('unlock-modal');
+  const img      = document.getElementById('um-img');
+  const collEl   = document.getElementById('um-collection');
+  const titleEl  = document.getElementById('um-title');
+  const subEl    = document.getElementById('um-subtitle');
+
+  img.src     = item.src;
+  img.alt     = item.name;
+  collEl.textContent  = item.collection;
+  titleEl.textContent = allDone ? '🎄 Collection complete!' : item.name;
+  subEl.textContent   = allDone
+    ? 'You collected all 15 gifts. Amazing!'
+    : 'You earned a new gift! Keep the streak going.';
+
+  overlay.classList.add('show');
+}
+
+document.getElementById('um-close').addEventListener('click', () => {
+  document.getElementById('unlock-modal').classList.remove('show');
+});
+document.getElementById('unlock-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget)
+    e.currentTarget.classList.remove('show');
+});
 
 let _toastTimer;
 function showToast(msg) {
