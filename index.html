@@ -581,6 +581,11 @@ table.t-days tbody tr:last-child td.prog-cell { border-bottom: none; }
 .coll-item.unlocked {
   border-color: rgba(212,168,42,0.35);
   box-shadow: 0 0 16px rgba(212,168,42,0.1);
+  cursor: pointer;
+}
+.coll-item.unlocked:hover {
+  border-color: rgba(212,168,42,0.65);
+  box-shadow: 0 0 24px rgba(212,168,42,0.2);
 }
 .coll-item.just-unlocked {
   animation: pop-in .5s cubic-bezier(.34,1.56,.64,1) forwards;
@@ -1233,6 +1238,10 @@ function buildCollections() {
     card.appendChild(tag);
     card.appendChild(label);
     grid.appendChild(card);
+
+    card.addEventListener('click', () => {
+      if (card.classList.contains('unlocked')) showGiftModal(item);
+    });
   });
 }
 
@@ -1414,6 +1423,22 @@ function showUnlockModal(item, allDone) {
   subEl.innerHTML   = allDone
     ? 'You collected all 15 gifts. Amazing!'
     : 'You earned a new gift!<br>Keep the streak going.';
+
+  overlay.classList.add('show');
+}
+
+function showGiftModal(item) {
+  const overlay  = /** @type {HTMLElement} */ (document.getElementById('unlock-modal'));
+  const img      = /** @type {HTMLImageElement} */ (document.getElementById('um-img'));
+  const collEl   = /** @type {HTMLElement} */ (document.getElementById('um-collection'));
+  const titleEl  = /** @type {HTMLElement} */ (document.getElementById('um-title'));
+  const subEl    = /** @type {HTMLElement} */ (document.getElementById('um-subtitle'));
+
+  img.src    = item.src;
+  img.alt    = item.name;
+  collEl.textContent = item.collection;
+  titleEl.textContent = item.name;
+  subEl.innerHTML = 'Part of your collection. Keep it up!';
 
   overlay.classList.add('show');
 }
