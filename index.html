@@ -1382,9 +1382,9 @@ function showUnlockModal(item, allDone) {
   img.alt     = item.name;
   collEl.textContent  = item.collection;
   titleEl.textContent = allDone ? '🎄 Collection complete!' : item.name;
-  subEl.textContent   = allDone
+  subEl.innerHTML   = allDone
     ? 'You collected all 15 gifts. Amazing!'
-    : 'You earned a new gift! Keep the streak going.';
+    : 'You earned a new gift!<br>Keep the streak going.';
 
   overlay.classList.add('show');
 }
