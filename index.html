@@ -914,9 +914,9 @@ function save() {
 
 // ── Build both tables ───────────────────────────────────────────────
 function buildTable() {
-  const tbFixed = document.getElementById('tbody-fixed');
-  const theadD  = document.getElementById('thead-days');
-  const tbDays  = document.getElementById('tbody-days');
+  const tbFixed = /** @type {HTMLElement} */ (document.getElementById('tbody-fixed'));
+  const theadD  = /** @type {HTMLElement} */ (document.getElementById('thead-days'));
+  const tbDays  = /** @type {HTMLElement} */ (document.getElementById('tbody-days'));
   tbFixed.innerHTML = '';
   theadD.innerHTML  = '';
   tbDays.innerHTML  = '';
@@ -926,7 +926,7 @@ function buildTable() {
   for (let d = 1; d <= DAYS; d++) {
     const th = document.createElement('th');
     th.className = d === TODAY ? 'today-th' : '';
-    th.textContent = d;
+    th.textContent = String(d);
     hr.appendChild(th);
   }
   theadD.appendChild(hr);
@@ -986,8 +986,8 @@ function buildTable() {
       if (S.done[key])   cls += ' done';
       if (future)        cls += ' locked';
       cell.className  = cls;
-      cell.dataset.hi = hi;
-      cell.dataset.d  = d;
+      cell.dataset.hi = String(hi);
+      cell.dataset.d  = String(d);
 
       const dot = document.createElement('div');
       dot.className = 'dot';
@@ -1007,8 +1007,8 @@ function buildTable() {
 
 // Sync row heights between the two tables
 function syncHeights() {
-  const rowsF = document.querySelectorAll('#tbody-fixed tr');
-  const rowsD = document.querySelectorAll('#tbody-days tr');
+  const rowsF = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#tbody-fixed tr'));
+  const rowsD = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#tbody-days tr'));
   // Reset
   rowsF.forEach(r => r.style.height = '');
   rowsD.forEach(r => r.style.height = '');
@@ -1100,17 +1100,17 @@ function updateStats() {
     S.habits.forEach((h, hi) => { if (h.name.trim() && S.done[`${hi}-${d}`]) ct++; });
     if (ct > bestDay) bestDay = ct;
   }
-  document.getElementById('st-total').textContent  = total;
-  document.getElementById('st-streak').textContent = bestDay;
-  document.getElementById('st-habits').textContent = activeHabits;
-  document.getElementById('st-pct').textContent    = possible ? Math.round(total / possible * 100) + '%' : '0%';
+  /** @type {HTMLElement} */ (document.getElementById('st-total')).textContent  = String(total);
+  /** @type {HTMLElement} */ (document.getElementById('st-streak')).textContent = String(bestDay);
+  /** @type {HTMLElement} */ (document.getElementById('st-habits')).textContent = String(activeHabits);
+  /** @type {HTMLElement} */ (document.getElementById('st-pct')).textContent    = possible ? Math.round(total / possible * 100) + '%' : '0%';
   S.habits.forEach((_, hi) => renderMeta(hi));
   updateCollections(total);
   updateNextUnlockCard(total);
 }
 
 // ── Color picker ────────────────────────────────────────────────────
-const cpick = document.getElementById('cpick');
+const cpick = /** @type {HTMLElement} */ (document.getElementById('cpick'));
 
 function openPicker(e, hi) {
   e.stopPropagation();
@@ -1198,7 +1198,7 @@ const COLLECTIONS = [
 const ALL_ITEMS = COLLECTIONS.flatMap(c => c.items.map(it => ({ ...it, collection: c.name })));
 
 function buildCollections() {
-  const grid = document.getElementById('collections-grid');
+  const grid = /** @type {HTMLElement} */ (document.getElementById('collections-grid'));
   grid.innerHTML = '';
 
   ALL_ITEMS.forEach((item, idx) => {
@@ -1238,7 +1238,7 @@ function updateCollections(total) {
   ALL_ITEMS.forEach((item, idx) => {
     const card  = document.getElementById(`cf-${idx}`);
     const label = document.getElementById(`cl-${idx}`);
-    if (!card) return;
+    if (!card || !label) return;
 
     if (idx < unlocked) {
       card.classList.remove('locked');
@@ -1267,7 +1267,7 @@ function updateCollections(total) {
   _prevUnlocked = unlocked;
 
   // Next unlock hint
-  const nextHint = document.getElementById('unlock-next');
+  const nextHint = /** @type {HTMLElement} */ (document.getElementById('unlock-next'));
   if (unlocked < ALL_ITEMS.length) {
     const remaining = (unlocked + 1) * 10 - total;
     nextHint.textContent = `${remaining} more to next gift`;
@@ -1278,12 +1278,12 @@ function updateCollections(total) {
 
 function updateNextUnlockCard(total) {
   const unlocked = Math.floor(total / 10);
-  const card     = document.getElementById('next-unlock-card');
-  const preview  = document.getElementById('nuc-preview');
-  const img      = document.getElementById('nuc-img');
-  const titleEl  = document.getElementById('nuc-title');
-  const dotsEl   = document.getElementById('nuc-dots');
-  const countEl  = document.getElementById('nuc-count');
+  const card     = /** @type {HTMLElement} */ (document.getElementById('next-unlock-card'));
+  const preview  = /** @type {HTMLElement} */ (document.getElementById('nuc-preview'));
+  const img      = /** @type {HTMLImageElement} */ (document.getElementById('nuc-img'));
+  const titleEl  = /** @type {HTMLElement} */ (document.getElementById('nuc-title'));
+  const dotsEl   = /** @type {HTMLElement} */ (document.getElementById('nuc-dots'));
+  const countEl  = /** @type {HTMLElement} */ (document.getElementById('nuc-count'));
 
   if (unlocked >= ALL_ITEMS.length) {
     // All collected
@@ -1318,7 +1318,7 @@ function updateNextUnlockCard(total) {
 
 // ── Confetti ─────────────────────────────────────────────────────────
 (function () {
-  const canvas = document.getElementById('confetti-canvas');
+  const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('confetti-canvas'));
   const ctx    = canvas.getContext('2d');
   const COLORS = ['#E8392A','#D4A82A','#4A9B6F','#F0EAD6','#5B8FCC','#C45B8A'];
   const SHAPES = ['rect', 'circle', 'strip'];
@@ -1395,11 +1395,11 @@ function updateNextUnlockCard(total) {
 })();
 
 function showUnlockModal(item, allDone) {
-  const overlay  = document.getElementById('unlock-modal');
-  const img      = document.getElementById('um-img');
-  const collEl   = document.getElementById('um-collection');
-  const titleEl  = document.getElementById('um-title');
-  const subEl    = document.getElementById('um-subtitle');
+  const overlay  = /** @type {HTMLElement} */ (document.getElementById('unlock-modal'));
+  const img      = /** @type {HTMLImageElement} */ (document.getElementById('um-img'));
+  const collEl   = /** @type {HTMLElement} */ (document.getElementById('um-collection'));
+  const titleEl  = /** @type {HTMLElement} */ (document.getElementById('um-title'));
+  const subEl    = /** @type {HTMLElement} */ (document.getElementById('um-subtitle'));
 
   img.src     = item.src;
   img.alt     = item.name;
@@ -1412,17 +1412,17 @@ function showUnlockModal(item, allDone) {
   overlay.classList.add('show');
 }
 
-document.getElementById('um-close').addEventListener('click', () => {
-  document.getElementById('unlock-modal').classList.remove('show');
+/** @type {HTMLElement} */ (document.getElementById('um-close')).addEventListener('click', () => {
+  /** @type {HTMLElement} */ (document.getElementById('unlock-modal')).classList.remove('show');
 });
-document.getElementById('unlock-modal').addEventListener('click', e => {
+/** @type {HTMLElement} */ (document.getElementById('unlock-modal')).addEventListener('click', e => {
   if (e.target === e.currentTarget)
-    e.currentTarget.classList.remove('show');
+    /** @type {HTMLElement} */ (e.currentTarget).classList.remove('show');
 });
 
 let _toastTimer;
 function showToast(msg) {
-  const t = document.getElementById('unlock-toast');
+  const t = /** @type {HTMLElement} */ (document.getElementById('unlock-toast'));
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(_toastTimer);
