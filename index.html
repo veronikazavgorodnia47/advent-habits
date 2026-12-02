@@ -645,6 +645,25 @@ table.t-days tbody tr:last-child td.prog-cell { border-bottom: none; }
   z-index: 9998;
 }
 
+/* ── Footer ─────────────────────────────────────────────────────── */
+.site-footer {
+  margin-top: 48px;
+  text-align: center;
+  font: 400 .78rem var(--fb);
+  color: var(--muted);
+  opacity: 0.6;
+}
+.site-footer a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color .2s, opacity .2s;
+}
+.site-footer a:hover {
+  color: var(--gold);
+  opacity: 1;
+}
+
 /* ── Unlock modal ───────────────────────────────────────────────── */
 .unlock-modal-overlay {
   position: fixed;
@@ -829,6 +848,10 @@ table.t-days tbody tr:last-child td.prog-cell { border-bottom: none; }
     </div>
     <div class="collections-grid-items" id="collections-grid"></div>
   </div>
+
+  <footer class="site-footer">
+    Created by <a href="https://www.linkedin.com/in/veronikazavgorodnia/" target="_blank" rel="noopener">Veronika Zavgorodnia</a>
+  </footer>
 
 </div>
 
