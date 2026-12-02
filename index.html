@@ -1431,12 +1431,9 @@ function showToast(msg) {
 
 // ── Init ────────────────────────────────────────────────────────────
 buildTable();
-updateStats();
 buildCollections();
+// Seed _prevUnlocked before updateStats so no modal fires for already-unlocked items on load
+_prevUnlocked = Math.floor(Object.keys(S.done).length / 10);
+updateStats();
 window.addEventListener('resize', syncHeights);
-
-// Seed _prevUnlocked silently on load (no toast for already-unlocked)
-_prevUnlocked = Math.floor(
-  Object.keys(S.done).length / 10
-);
 </script>
