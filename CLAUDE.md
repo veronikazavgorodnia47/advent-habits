@@ -52,7 +52,8 @@ Split-table pattern: `.col-fixed` (240px, `position` sticky via flex) holds habi
 | `updateCollections(total)` | Locks/unlocks cards based on `Math.floor(total/10)`; fires modal + confetti on new unlock |
 | `updateNextUnlockCard(total)` | Updates the progress bar card showing distance to next unlock |
 | `launchConfetti(big)` | Canvas-based confetti burst; `big=true` on full collection complete |
-| `showUnlockModal(item, allDone)` | Shows the unlock modal with item image and name |
+| `showUnlockModal(item, allDone)` | Shows the unlock modal on new unlock (earn message) |
+| `showGiftModal(item)` | Shows the same modal when clicking an already-unlocked card (view message) |
 
 ### Init order (critical)
 
