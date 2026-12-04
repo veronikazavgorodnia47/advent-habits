@@ -20,7 +20,7 @@ Deployed on GitHub Pages at `https://veronikazavgorodnia47.github.io/advent-habi
 - `Decor/` — ball, heart, star
 - `Ginger/` — boy, girl, happy
 - `Toys/` — Bricks, Horse, Train
-- `Treats/` — cookie, coockie2, hot_chocolate
+- `Treats/` — cookie, Cookie Tree, hot_chocolate
 - `Gifts.svg` — header illustration
 - `Pattern.svg` — repeating background texture
 - `preview.png` — 1200×630 OG social preview image
