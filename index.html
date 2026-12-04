@@ -743,6 +743,38 @@ table.t-days tbody tr:last-child td.prog-cell { border-bottom: none; }
   from { opacity: 0; transform: scale(0.4); }
   to   { opacity: 1; transform: scale(1); }
 }
+.um-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.um-nav-btn {
+  background: rgba(212,168,42,0.12);
+  border: 1px solid rgba(212,168,42,0.28);
+  color: var(--gold);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background .15s, transform .15s, opacity .15s;
+}
+.um-nav-btn:hover:not(:disabled) { background: rgba(212,168,42,0.28); transform: scale(1.1); }
+.um-nav-btn:disabled { opacity: 0.2; cursor: default; transform: none !important; }
+.unlock-modal-overlay.gallery-mode .um-nav-btn { display: flex; }
+.um-counter {
+  font: 600 .75rem var(--fb);
+  color: var(--muted);
+  opacity: 0.55;
+  display: none;
+  letter-spacing: .05em;
+}
+.unlock-modal-overlay.gallery-mode .um-counter { display: block; }
 .um-collection {
   font: 700 .6rem var(--fb);
   letter-spacing: .15em;
@@ -873,9 +905,14 @@ table.t-days tbody tr:last-child td.prog-cell { border-bottom: none; }
 <div class="unlock-modal-overlay" id="unlock-modal" role="dialog" aria-modal="true" aria-labelledby="um-title">
   <div class="unlock-modal-box">
     <div class="um-sparkles" aria-hidden="true">✨</div>
-    <div class="um-img-wrap">
-      <img id="um-img" src="" alt="" />
+    <div class="um-nav-row">
+      <button class="um-nav-btn" id="um-prev" aria-label="Previous gift">‹</button>
+      <div class="um-img-wrap">
+        <img id="um-img" src="" alt="" />
+      </div>
+      <button class="um-nav-btn" id="um-next" aria-label="Next gift">›</button>
     </div>
+    <div class="um-counter" id="um-counter"></div>
     <div class="um-collection" id="um-collection"></div>
     <div class="um-title" id="um-title"></div>
     <div class="um-subtitle" id="um-subtitle"></div>
@@ -1427,21 +1464,54 @@ function showUnlockModal(item, allDone) {
   overlay.classList.add('show');
 }
 
-function showGiftModal(item) {
-  const overlay  = /** @type {HTMLElement} */ (document.getElementById('unlock-modal'));
-  const img      = /** @type {HTMLImageElement} */ (document.getElementById('um-img'));
-  const collEl   = /** @type {HTMLElement} */ (document.getElementById('um-collection'));
-  const titleEl  = /** @type {HTMLElement} */ (document.getElementById('um-title'));
-  const subEl    = /** @type {HTMLElement} */ (document.getElementById('um-subtitle'));
+// ── Gallery state ───────────────────────────────────────────────────
+let _galleryItems  = /** @type {typeof ALL_ITEMS} */ ([]);
+let _galleryIndex  = 0;
+let _gallerySwipeX = 0;
 
-  img.src    = item.src;
-  img.alt    = item.name;
-  collEl.textContent = item.collection;
+function _galleryRender() {
+  const item    = _galleryItems[_galleryIndex];
+  const img     = /** @type {HTMLImageElement} */ (document.getElementById('um-img'));
+  const collEl  = /** @type {HTMLElement} */ (document.getElementById('um-collection'));
+  const titleEl = /** @type {HTMLElement} */ (document.getElementById('um-title'));
+  const subEl   = /** @type {HTMLElement} */ (document.getElementById('um-subtitle'));
+  const counter = /** @type {HTMLElement} */ (document.getElementById('um-counter'));
+  const prev    = /** @type {HTMLButtonElement} */ (document.getElementById('um-prev'));
+  const next    = /** @type {HTMLButtonElement} */ (document.getElementById('um-next'));
+
+  img.src = item.src;
+  img.alt = item.name;
+  collEl.textContent  = item.collection;
   titleEl.textContent = item.name;
-  subEl.innerHTML = 'Part of your collection. Keep it up!';
+  subEl.innerHTML     = 'Part of your collection. Keep it up!';
+  counter.textContent = `${_galleryIndex + 1} / ${_galleryItems.length}`;
+  prev.disabled = _galleryIndex === 0;
+  next.disabled = _galleryIndex === _galleryItems.length - 1;
 
+  // re-trigger pop animation
+  img.style.animation = 'none';
+  void img.offsetWidth;
+  img.style.animation = '';
+}
+
+function showGiftModal(item) {
+  const overlay = /** @type {HTMLElement} */ (document.getElementById('unlock-modal'));
+  const total   = Math.floor(Object.keys(S.done).length / 10);
+  _galleryItems = ALL_ITEMS.slice(0, total);
+  _galleryIndex = ALL_ITEMS.indexOf(item);
+  if (_galleryIndex >= _galleryItems.length) _galleryIndex = _galleryItems.length - 1;
+
+  overlay.classList.toggle('gallery-mode', _galleryItems.length > 1);
+  _galleryRender();
   overlay.classList.add('show');
 }
+
+/** @type {HTMLElement} */ (document.getElementById('um-prev')).addEventListener('click', () => {
+  if (_galleryIndex > 0) { _galleryIndex--; _galleryRender(); }
+});
+/** @type {HTMLElement} */ (document.getElementById('um-next')).addEventListener('click', () => {
+  if (_galleryIndex < _galleryItems.length - 1) { _galleryIndex++; _galleryRender(); }
+});
 
 /** @type {HTMLElement} */ (document.getElementById('um-close')).addEventListener('click', () => {
   /** @type {HTMLElement} */ (document.getElementById('unlock-modal')).classList.remove('show');
@@ -1450,6 +1520,27 @@ function showGiftModal(item) {
   if (e.target === e.currentTarget)
     /** @type {HTMLElement} */ (e.currentTarget).classList.remove('show');
 });
+
+// keyboard navigation
+document.addEventListener('keydown', e => {
+  const overlay = /** @type {HTMLElement} */ (document.getElementById('unlock-modal'));
+  if (!overlay.classList.contains('show') || !overlay.classList.contains('gallery-mode')) return;
+  if (e.key === 'ArrowLeft')  { if (_galleryIndex > 0) { _galleryIndex--; _galleryRender(); } }
+  if (e.key === 'ArrowRight') { if (_galleryIndex < _galleryItems.length - 1) { _galleryIndex++; _galleryRender(); } }
+});
+
+// touch swipe
+(function() {
+  const box = /** @type {HTMLElement} */ (document.getElementById('unlock-modal'));
+  box.addEventListener('touchstart', e => { _gallerySwipeX = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (!box.classList.contains('gallery-mode')) return;
+    const dx = e.changedTouches[0].clientX - _gallerySwipeX;
+    if (Math.abs(dx) < 40) return;
+    if (dx < 0 && _galleryIndex < _galleryItems.length - 1) { _galleryIndex++; _galleryRender(); }
+    if (dx > 0 && _galleryIndex > 0)                        { _galleryIndex--; _galleryRender(); }
+  }, { passive: true });
+})();
 
 let _toastTimer;
 function showToast(msg) {
